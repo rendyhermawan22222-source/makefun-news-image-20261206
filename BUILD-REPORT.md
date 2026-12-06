@@ -36,7 +36,9 @@ the kit CLI in this workdir).
 ## Repo
 
 - **URL:** https://github.com/rendyhermawan22222-source/makefun-news-image-20261206
-- **Head commit SHA:** (see push log below)
+- **Head commit SHA after the 11 file pushes:**
+  `3ad925ce0b42485a903b9b43fab7a95ffc6d310d` (branch `main`; this report
+  pushed after as its own commit — see below)
 - **Files pushed:** `main.py`, `render.py`, `entry.png`, `README.md`,
   `LICENSE`, `BUILD-REPORT.md`, `muse-usage.jsonl`,
   `fonts/DejaVuSans.ttf`, `fonts/DejaVuSans-Bold.ttf`,
