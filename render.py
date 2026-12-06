@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Render the Sunday 6 December 2026 news front page (1024x1024).
+"""Render the Sunday 6 December 2026 news front page (1024x1024) — v2,
+NIGHT PRESS evening edition.
 
 Draws a dense newspaper front page with Pillow only. All layout, text and
 artwork are drawn in code; no photos are used. Output: entry.png next to
@@ -8,6 +9,12 @@ this file. Rendering is deterministic: same input, same bytes.
 37 verified stories, every one first reported on Sunday 6 December 2026:
 3 lead cards + 10 more cards + 24 one-liners. 12 regions, 21 fields,
 13 drawn scenes. Date-check box lists the big 2-5 Dec stories left out.
+
+v2 changes vs v1 (morning edition): night-press palette; F1 Abu Dhabi
+finale added (Norris world champion by 2 points, Verstappen wins the
+race); Gambia count updated to 50.3% with 22% of polls counted; Eisenkot
+now plans to tell Herzog tonight he has a government; chess Game 10
+under way; Machado convoy moved to the ALSO list.
 """
 
 import math
@@ -22,17 +29,24 @@ OUT_PATH = os.path.join(HERE, "entry.png")
 
 W, H = 1024, 1024
 
-# ---- palette (cream paper, navy + red newspaper) ----
-CREAM = (247, 242, 228)
-PAPER = (253, 250, 241)
+# ---- palette (night press: deep navy paper, gold + bright-red accents) ----
+CREAM = (12, 20, 40)
+PAPER = (26, 38, 68)
 NAVY = (15, 27, 56)
 NAVY2 = (30, 50, 95)
 RED = (176, 32, 32)
+BRIGHTRED = (235, 95, 75)
 DARKRED = (126, 18, 18)
 GOLD = (214, 176, 58)
-INK = (26, 26, 26)
-GREY = (96, 92, 82)
-LINE = (118, 108, 86)
+INK = (240, 236, 224)
+GREY = (168, 172, 182)
+LINE = (120, 130, 160)
+PANEL2 = (44, 58, 94)
+DECK = (205, 208, 216)
+MAPBG = (233, 227, 206)
+MAPINK = (26, 26, 26)
+MAPNAVY = (15, 27, 56)
+MAPGREY = (96, 92, 82)
 TAN = (224, 207, 166)
 TAN2 = (206, 187, 140)
 BLUE = (52, 96, 168)
@@ -252,7 +266,7 @@ def sc_gambia(d, x, y, w, h):
     for i, col in enumerate([GREEN, GREEN, BLUE, RED, GREEN]):
         d.ellipse([x + 96 + i * 8, y + h - 18, x + 102 + i * 8, y + h - 12],
                   fill=col, outline=(255, 255, 255), width=1)
-    big_on_scene(d, x + w - 52, y + h - 14, "49%", size=13, fill=NAVY)
+    big_on_scene(d, x + w - 62, y + h - 14, "50.3%", size=13, fill=NAVY)
 
 
 def sc_knesset(d, x, y, w, h):
@@ -387,6 +401,26 @@ def sc_convoy(d, x, y, w, h):
     big_on_scene(d, x + w - 22, y + h - 14, "0", size=13)
     d.text((x + w - 46, y + h - 11), "HURT", font=SANS_B(7), fill=(255, 255, 255))
 
+
+def sc_f1(d, x, y, w, h):
+    """Checkered flag + podium 1-2-3 + 423-421: Norris champion by 2."""
+    d.rectangle([x, y, x + w, y + h], fill=(10, 16, 34))
+    # checkered flag band, top-left
+    for r in range(2):
+        for c in range(8):
+            if (r + c) % 2 == 0:
+                d.rectangle([x + 4 + c * 6, y + 3 + r * 6,
+                             x + 10 + c * 6, y + 9 + r * 6],
+                            fill=(240, 240, 240))
+    # podium bars: 2 silver left, 1 gold centre, 3 bronze right
+    d.rectangle([x + 60, y + h - 12, x + 76, y + h - 2], fill=(180, 180, 190))
+    d.text((x + 66, y + h - 12), "2", font=SANS_B(8), fill=NAVY)
+    d.rectangle([x + 78, y + h - 18, x + 94, y + h - 2], fill=GOLD)
+    d.text((x + 84, y + h - 18), "1", font=SANS_B(8), fill=NAVY)
+    d.rectangle([x + 96, y + h - 9, x + 112, y + h - 2], fill=(190, 120, 60))
+    d.text((x + 102, y + h - 9), "3", font=SANS_B(8), fill=(255, 255, 255))
+    big_on_scene(d, x + w - 72, y + h - 14, "423–421", size=13, fill=GOLD)
+
 # ---------------------------------------------------------------- story data
 # badge text carries the confidence level AND the source (blueprint rule).
 
@@ -433,74 +467,75 @@ LEADS = [
 
 MIDS = [
     {
-        "n": 4, "city": "REKO DIQ, PAKISTAN", "badge": "CONFIRMED · REUTERS",
+        "n": 4, "city": "YAS MARINA, ABU DHABI", "badge": "CONFIRMED · SKY SPORTS",
+        "head": "Norris is world champion — by 2 points",
+        "deck": ("Verstappen wins the race, Piastri second, Norris third — "
+                 "enough for a first title; McLaren's first drivers' crown "
+                 "since 2008."),
+        "scene": sc_f1, "region": "Middle East", "field": "Sport",
+    },
+    {
+        "n": 5, "city": "REKO DIQ, PAKISTAN", "badge": "CONFIRMED · REUTERS",
         "head": "Eight dead hostages named",
         "deck": ("One Australian, two South Africans, five Pakistanis; "
                  "all attackers dead."),
         "scene": sc_mine, "region": "South Asia", "field": "Terror",
     },
     {
-        "n": 5, "city": "KANIV, UKRAINE", "badge": "CONFIRMED · KYIV",
+        "n": 6, "city": "KANIV, UKRAINE", "badge": "CONFIRMED · KYIV",
         "head": "Twelve dead as dam is targeted",
         "deck": ("Russian drones and missiles hit regions overnight; the "
                  "Kaniv dam is struck."),
         "scene": sc_dam, "region": "Eastern Europe", "field": "War",
     },
     {
-        "n": 6, "city": "BANJUL, GAMBIA", "badge": "REPORTED · IEC",
+        "n": 7, "city": "BANJUL, GAMBIA", "badge": "REPORTED · IEC",
         "head": "Barrow leads the marble count",
-        "deck": ("49.0% with 19% counted; Darboe 29.8%. The official "
-                 "result is due tonight."),
+        "deck": ("50.3% with 22% of polls counted; Darboe 33.5%. The "
+                 "official result is due tonight."),
         "scene": sc_gambia, "region": "West Africa", "field": "Elections",
     },
     {
-        "n": 7, "city": "JERUSALEM", "badge": "REPORTED · ISRAELI MEDIA",
+        "n": 8, "city": "JERUSALEM", "badge": "REPORTED · ISRAELI MEDIA",
         "head": "Eisenkot races today's deadline",
-        "deck": ("Must tell the president today if he can form a "
-                 "government; talks drag on."),
+        "deck": ("Plans to tell Herzog tonight he has a government — 48 of "
+                 "61 seats; a Knesset vote follows next week."),
         "scene": sc_knesset, "region": "Middle East", "field": "Politics",
     },
     {
-        "n": 8, "city": "BARGNY, SENEGAL", "badge": "REPORTED · 1 SOURCE",
+        "n": 9, "city": "BARGNY, SENEGAL", "badge": "REPORTED · 1 SOURCE",
         "head": "Faye mourns about 200 lost at sea",
         "deck": ("The president visits families after one of the deadliest "
                  "Atlantic crossings."),
         "scene": sc_boat, "region": "West Africa", "field": "Migration",
     },
     {
-        "n": 9, "city": "NAROOMA, AUSTRALIA", "badge": "CONFIRMED · NSW POLICE",
+        "n": 10, "city": "NAROOMA, AUSTRALIA", "badge": "CONFIRMED · NSW POLICE",
         "head": "Surfer killed by shark",
         "deck": ("A man in his twenties dies at Handkerchief Beach; police "
                  "recover remains."),
         "scene": sc_shark, "region": "Oceania", "field": "Disaster",
     },
     {
-        "n": 10, "city": "CANBERRA", "badge": "CONFIRMED · META",
+        "n": 11, "city": "CANBERRA", "badge": "CONFIRMED · META",
         "head": "1.5m young accounts deleted",
         "deck": ("Meta's first-year tally under Australia's under-16s "
                  "social media ban."),
         "scene": sc_phone, "region": "Oceania", "field": "Technology",
     },
     {
-        "n": 11, "city": "PARIS", "badge": "OFFICIAL · BARROT",
+        "n": 12, "city": "PARIS", "badge": "OFFICIAL · BARROT",
         "head": "France halves Russian visas",
         "deck": ("Tourist visas cut in half from 2027; diplomats need "
                  "approval to travel."),
         "scene": sc_passport, "region": "Western Europe", "field": "Diplomacy",
     },
     {
-        "n": 12, "city": "RIYADH", "badge": "REPORTED · 3 SOURCES",
+        "n": 13, "city": "RIYADH", "badge": "REPORTED · 3 SOURCES",
         "head": "Houthis threaten Riyadh towers",
         "deck": ("Al-Faisaliah tower and Aramco HQ named; a Sanaa fuel "
                  "depot is cleared."),
         "scene": sc_tower, "region": "Middle East", "field": "War",
-    },
-    {
-        "n": 13, "city": "VENEZUELA", "badge": "REPORTED · 3 SOURCES",
-        "head": "Machado convoy stoned",
-        "deck": ("Opposition leader's cars damaged on a pilgrimage; "
-                 "nobody hurt."),
-        "scene": sc_convoy, "region": "South America", "field": "Politics",
     },
 ]
 
@@ -544,36 +579,35 @@ ALSO = [
      "CGT", "Western Europe", "Economy"),
     ("Montevideo", "Mercosur warns over EU restrictive trade measures",
      "SUMMIT", "South America", "Trade"),
-    ("Hong Kong", "Kai Tak Sports Park draws 7m visitors in its first season",
-     "SCMP", "East Asia", "Sport"),
+    ("Venezuela", "Machado convoy stoned on pilgrimage; cars damaged, nobody hurt",
+     "3 SOURCES", "South America", "Politics"),
     ("Chennai", "Tiger T37 escapes the zoo; teams hunt it with drones — and goats",
      "GUARDIAN", "South Asia", "Environment"),
     ("French Guiana", "Remains of six shown in an 1892 Paris human zoo return home",
      "MUSÉE DE L'HOMME", "South America", "Culture"),
-    ("Cologny", "Chess Game 10 today, 15:00; Sindarov leads Gukesh 5.5–3.5",
+    ("Cologny", "Chess Game 10 under way; Sindarov leads Gukesh 5.5–3.5",
      "FIDE", "Western Europe", "Chess"),
     ("Dubai", "Briton Ryan Cornelius, 72, freed after 18 years in detention",
      "GUARDIAN", "Middle East", "Justice"),
 ]
 
 # Numbered pins for the 13 card stories (lon, lat)
-PINS = [(-97.8, 31.1), (56.5, 26.5), (34.5, 31.5), (62.0, 29.0),
+PINS = [(-97.8, 31.1), (56.5, 26.5), (34.5, 31.5), (54.4, 24.5), (62.0, 29.0),
         (31.5, 49.7), (-16.6, 13.4), (35.2, 31.8), (-17.4, 14.7),
-        (150.1, -36.2), (149.1, -35.3), (2.35, 48.85), (46.7, 24.7),
-        (-66.9, 10.5)]
+        (150.1, -36.2), (149.1, -35.3), (2.35, 48.85), (46.7, 24.7)]
 
 # Dots for the 24 one-liners (lon, lat)
 DOTS = [(-1.5, 50.5), (-78.5, -0.2), (-28.0, 38.5), (112.7, -7.3),
         (138.6, -35.0), (80.7, 7.0), (95.0, -30.0), (-0.1, 51.5),
         (151.3, -33.9), (35.5, 33.9), (29.1, -3.4), (-77.0, 38.9),
         (37.6, 55.8), (114.0, 12.0), (47.5, -18.9), (174.8, -41.3),
-        (-121.0, 37.4), (0.1, 49.5), (-56.2, -34.9), (114.2, 22.3),
+        (-121.0, 37.4), (0.1, 49.5), (-56.2, -34.9), (-66.9, 10.5),
         (80.3, 13.1), (-52.3, 5.0), (6.1, 46.2), (55.3, 25.2)]
 
 NUMBERS = [
     ("65", "YEARS SINCE THE LAST US MILITARY EXECUTION"),
     ("5", "TANKERS ABLAZE AT HORMUZ, IRGC CLAIMS"),
-    ("49.0%", "BARROW, WITH 19% OF GAMBIA COUNTED"),
+    ("423–421", "NORRIS BEATS VERSTAPPEN BY 2 POINTS"),
     ("1.5M", "UNDER-16 ACCOUNTS DELETED IN AUSTRALIA"),
     ("$91.63", "BRENT CRUDE PER BARREL"),
     ("45°C", "SOUTH AUSTRALIA HEAT"),
@@ -581,25 +615,26 @@ NUMBERS = [
 
 UTC_STRIP = [
     ("NIGHT", "Hamas chief killed in Gaza"),
-    ("03:00", "Gambia: Barrow 49.0%"),
+    ("03:00", "Gambia: Barrow 50.3%"),
     ("MORNING", "Shark kills surfer, NSW"),
-    ("13:00", "Abu Dhabi GP lights out"),
-    ("14:00", "Chess Game 10, Cologny"),
-    ("EVENING", "Gambia result due"),
-    ("TODAY", "Eisenkot's deadline day"),
+    ("13:00", "Verstappen wins; Norris champion"),
+    ("14:00", "Chess Game 10 under way"),
+    ("16:30", "Spurs–Arsenal derby"),
+    ("MIDNIGHT", "Eisenkot deadline"),
 ]
 
 DATE_CHECK_LEFT = ("LEFT OUT — other days' news: F1 — Hadjar's maiden pole, "
     "Abu Dhabi quali (5 Dec) · Man Utd 3–1 Coventry, Pochettino's first win "
-    "(5 Dec) · Barcelona 4–1 Celta, Raphinha brace (5 Dec) · NROL-132 spy "
+    "(5 Dec) · Chelsea 3–0 Liverpool, Brentford 1–1 Man City (5 Dec) · "
+    "Barcelona 4–1 Celta, Raphinha brace (5 Dec) · NROL-132 spy "
     "satellites launched (5 Dec, 21:00 UTC) · India passes delimitation + 33% "
     "women's quota (3 Dec) · Trump pardons Billie Holiday, made public "
     "(4 Dec) · Gaia's 2-billion-star map (2 Dec) · Alston testifies on "
     "Duterte at the ICC (4 Dec) · Papua toll 62 (5 Dec) · Fujian tunnel "
     "fire kills 26 (5 Dec)")
-DATE_CHECK_NEXT = ("Not yet: Gambia official result (tonight) · Eisenkot "
-    "coalition call (today) · Abu Dhabi GP result (race 13:00 UTC) · "
-    "Chess Game 10 result (from 14:00 UTC)")
+DATE_CHECK_NEXT = ("Not yet: Gambia official result (due tonight) · Eisenkot's "
+    "call to Herzog (midnight) · Chess Game 10 result (under way) · "
+    "Spurs–Arsenal result (16:30 UTC)")
 
 
 def region_counts():
@@ -617,9 +652,9 @@ def field_count():
 # ---------------------------------------------------------------- layout
 
 def draw_top_bar(d):
-    d.rectangle([0, 0, W, 22], fill=NAVY)
+    d.rectangle([0, 0, W, 22], fill=(8, 14, 30))
     d.text((8, 5), "THE WORLD IN ONE DAY", font=SANS_B(11), fill=(255, 255, 255))
-    right = ("37 STORIES · 12 REGIONS · 21 FIELDS · EVERY ONE FROM "
+    right = ("37 STORIES · 12 REGIONS · 21 FIELDS · EVENING EDITION · "
              "SUNDAY 6 DECEMBER 2026")
     fnt = SANS_B(9)
     d.text((W - 8 - fnt.getlength(right), 6), right, font=fnt, fill=GOLD)
@@ -628,16 +663,16 @@ def draw_top_bar(d):
 def draw_masthead(d):
     title = "Sunday 6 December 2026"
     fnt = SERIF_B(38)
-    d.text(((W - fnt.getlength(title)) / 2, 26), title, font=fnt, fill=NAVY)
-    d.line([8, 70, W - 8, 70], fill=NAVY, width=2)
+    d.text(((W - fnt.getlength(title)) / 2, 26), title, font=fnt, fill=GOLD)
+    d.line([8, 70, W - 8, 70], fill=LINE, width=2)
     sub = "HASAN EXECUTED  ◆  FIVE TANKERS ABLAZE AT HORMUZ  ◆  HAMAS CHIEF KILLED"
     sfnt = SANS(12)
-    d.text(((W - sfnt.getlength(sub)) / 2, 76), sub, font=sfnt, fill=DARKRED)
-    d.line([8, 96, W - 8, 96], fill=NAVY, width=1)
+    d.text(((W - sfnt.getlength(sub)) / 2, 76), sub, font=sfnt, fill=(255, 150, 140))
+    d.line([8, 96, W - 8, 96], fill=LINE, width=1)
 
 
 def draw_utc_strip(d, y0=104, h=40):
-    d.rectangle([8, y0, W - 8, y0 + h], fill=NAVY)
+    d.rectangle([8, y0, W - 8, y0 + h], fill=(8, 14, 30))
     d.text((16, y0 + 4), "THE DAY IN UTC", font=SANS_B(9), fill=GOLD)
     cw = (W - 16 - 130) / 7
     x = 16 + 130
@@ -652,12 +687,12 @@ def draw_utc_strip(d, y0=104, h=40):
 
 
 def draw_numbers(d, y0=148, h=40):
-    d.rectangle([8, y0, W - 8, y0 + h], fill=PAPER, outline=NAVY, width=1)
+    d.rectangle([8, y0, W - 8, y0 + h], fill=PAPER, outline=GOLD, width=1)
     cw = (W - 16) / 6
     for i, (num, label) in enumerate(NUMBERS):
         x = 8 + i * cw
         nfnt = SERIF_B(21)
-        d.text((x + 8, y0 + 3), num, font=nfnt, fill=RED)
+        d.text((x + 8, y0 + 3), num, font=nfnt, fill=BRIGHTRED)
         lines = wrap_text(label, SANS(7), cw - 12)
         text_block(d, x + 8, y0 + 27, lines, SANS(7), GREY, leading=8,
                    max_lines=2)
@@ -674,7 +709,7 @@ def badge_bg(label):
 
 
 def draw_lead(d, card, x, y, w, h):
-    d.rectangle([x, y, x + w, y + h], fill=PAPER, outline=NAVY, width=1)
+    d.rectangle([x, y, x + w, y + h], fill=PAPER, outline=LINE, width=1)
     sh = 54
     card["scene"](d, x + 1, y + 1, w - 2, sh)
     big_fnt = SERIF_B(26)
@@ -684,25 +719,25 @@ def draw_lead(d, card, x, y, w, h):
     d.text((tag_x, y + 26), card["tag"], font=tag_fnt, fill=(255, 255, 255))
     my = y + 58
     num_disc(d, x + 14, my + 7, card["n"], r=10)
-    d.text((x + 28, my), card["city"], font=SANS_B(10), fill=NAVY)
+    d.text((x + 28, my), card["city"], font=SANS_B(10), fill=GOLD)
     badge(d, x + w - 8 - SANS_B(8).getlength(card["badge"]) - 8, my - 1,
           card["badge"], (255, 255, 255), badge_bg(card["badge"]))
     lines = wrap_text(card["head"], SERIF_B(18), w - 20)
     y2 = text_block(d, x + 10, my + 18, lines, SERIF_B(18), INK, leading=19,
                     max_lines=2)
     deck = wrap_text(card["deck"], SANS(10), w - 20)
-    y3 = text_block(d, x + 10, y2 + 2, deck, SANS(10), (50, 50, 50),
+    y3 = text_block(d, x + 10, y2 + 2, deck, SANS(10), DECK,
                     leading=11, max_lines=3)
     wy = y + 152
-    d.rectangle([x + 8, wy, x + w - 8, wy + 30], fill=(238, 230, 205))
-    d.text((x + 12, wy + 2), "WHY IT MATTERS", font=SANS_B(8), fill=RED)
+    d.rectangle([x + 8, wy, x + w - 8, wy + 30], fill=PANEL2)
+    d.text((x + 12, wy + 2), "WHY IT MATTERS", font=SANS_B(8), fill=BRIGHTRED)
     why = wrap_text(card["why"], SANS(9), w - 28)
     text_block(d, x + 12, wy + 12, why, SANS(9), INK, leading=10, max_lines=2)
     d.text((x + 10, y + h - 12), card["src"], font=SANS(9), fill=GREY)
 
 
 def draw_mid(d, card, x, y, w, h):
-    d.rectangle([x, y, x + w, y + h], fill=PAPER, outline=NAVY, width=1)
+    d.rectangle([x, y, x + w, y + h], fill=PAPER, outline=LINE, width=1)
     sh = 30
     card["scene"](d, x + 1, y + 1, w - 2, sh)
     # confidence badge with the source, overlaid on the scene top-right
@@ -715,16 +750,16 @@ def draw_mid(d, card, x, y, w, h):
     d.text((bx + 4, y + 5), blabel, font=bfnt, fill=(255, 255, 255))
     my = y + 33
     num_disc(d, x + 11, my + 6, card["n"], r=9)
-    d.text((x + 24, my), card["city"], font=SANS_B(8), fill=NAVY)
+    d.text((x + 24, my), card["city"], font=SANS_B(8), fill=GOLD)
     lines = wrap_text(card["head"], SANS_B(11), w - 12)
     y2 = text_block(d, x + 6, my + 13, lines, SANS_B(11), INK, leading=11,
                     max_lines=2)
     deck = wrap_text(card["deck"], SANS(9), w - 12)
-    text_block(d, x + 6, y2 + 1, deck, SANS(9), (60, 60, 60), leading=9,
+    text_block(d, x + 6, y2 + 1, deck, SANS(9), DECK, leading=9,
                max_lines=2)
 
 def draw_map_panel(d, x, y, w, h):
-    d.rectangle([x, y, x + w, y + h], outline=NAVY, width=1)
+    d.rectangle([x, y, x + w, y + h], fill=MAPBG, outline=NAVY, width=1)
     d.text((x + 8, y + 5), "WHERE IT HAPPENED — pin = story number",
            font=SANS_B(11), fill=NAVY)
     mx, my, mw = x + 8, y + 24, w - 16
@@ -811,10 +846,10 @@ def draw_map_panel(d, x, y, w, h):
         lon, lat = pt
         px, py = to_xy(lon, lat)
         d.ellipse([px - 2, py - 2, px + 2, py + 2], fill=TEAL)
-    PIN_NUDGE = {1: (-12, 10), 2: (12, -10), 3: (-14, -8), 4: (12, 10),
-                 5: (12, -10), 6: (-12, 10), 7: (14, -10), 8: (12, -12),
-                 9: (-14, 6), 10: (14, 8), 11: (10, -10), 12: (12, -8),
-                 13: (12, -10)}
+    PIN_NUDGE = {1: (-12, 10), 2: (14, -12), 3: (-14, -8), 4: (-16, 12),
+                 5: (12, 10), 6: (12, -10), 7: (-12, 10), 8: (14, -10),
+                 9: (12, -12), 10: (-14, 6), 11: (14, 8), 12: (10, -10),
+                 13: (14, 10)}
     for i, (lon, lat) in enumerate(PINS, start=1):
         px, py = to_xy(lon, lat)
         dx, dy = PIN_NUDGE.get(i, (0, 0))
@@ -828,8 +863,8 @@ def draw_map_panel(d, x, y, w, h):
     ly = my + mh + 8
     d.text((x + 8, ly), "REGIONS — stories per region:",
            font=SANS_B(9), fill=NAVY)
-    d.text((x + 8, ly + 12), "  ·  ".join(parts[:6]), font=SANS(9), fill=INK)
-    d.text((x + 8, ly + 24), "  ·  ".join(parts[6:]), font=SANS(9), fill=INK)
+    d.text((x + 8, ly + 12), "  ·  ".join(parts[:6]), font=SANS(9), fill=MAPINK)
+    d.text((x + 8, ly + 24), "  ·  ".join(parts[6:]), font=SANS(9), fill=MAPINK)
     fields = field_count()
     fparts = [f"{name} {n}" for name, n in sorted(fields.items())]
     fy = ly + 40
@@ -846,7 +881,7 @@ def draw_map_panel(d, x, y, w, h):
             cur = part
     if cur:
         lines.append(cur)
-    text_block(d, x + 8, fy + 12, lines, fnt9, INK, leading=11, max_lines=4)
+    text_block(d, x + 8, fy + 12, lines, fnt9, MAPINK, leading=11, max_lines=4)
     # mood of the day: three small gauges
     gy = fy + 12 + 4 * 11 + 6
     d.text((x + 8, gy), "MOOD OF THE DAY", font=SANS_B(9), fill=NAVY)
@@ -855,19 +890,19 @@ def draw_map_panel(d, x, y, w, h):
     gx = x + 8
     gw = (w - 16 - 2 * 12) / 3
     for label, frac, col in gauges:
-        d.text((gx, gy + 13), label, font=SANS_B(8), fill=GREY)
+        d.text((gx, gy + 13), label, font=SANS_B(8), fill=MAPGREY)
         d.rectangle([gx, gy + 24, gx + gw, gy + 30], fill=(220, 214, 196))
         d.rectangle([gx, gy + 24, gx + gw * frac, gy + 30], fill=col)
         gx += gw + 12
     d.text((x + 8, y + h - 14),
            "● numbered pin = one of the 13 card stories   ● dot = one of the 24 more",
-           font=SANS(8), fill=GREY)
+           font=SANS(8), fill=MAPGREY)
 
 
 def draw_also_panel(d, x, y, w, h):
-    d.rectangle([x, y, x + w, y + h], outline=NAVY, width=1)
+    d.rectangle([x, y, x + w, y + h], fill=PAPER, outline=LINE, width=1)
     d.text((x + 8, y + 5), "ALSO ON SUNDAY — 24 MORE STORIES",
-           font=SANS_B(11), fill=NAVY)
+           font=SANS_B(11), fill=GOLD)
     d.text((x + w - 8 - SANS(9).getlength("nos. 14–37"), y + 6),
            "nos. 14–37", font=SANS(9), fill=GREY)
     col_w = (w - 24) // 2
@@ -881,7 +916,7 @@ def draw_also_panel(d, x, y, w, h):
         for k, (place, text, src, _region, _field) in enumerate(items):
             n = 14 + col * per_col + k
             d.text((x + 8 + col * (col_w + 8), cy), f"{n}.",
-                   font=fnt_b, fill=RED)
+                   font=fnt_b, fill=BRIGHTRED)
             tx = x + 30 + col * (col_w + 8)
             full = f"{place}: {text} — {src}"
             lines = wrap_text(full, fnt, col_w - 24)
@@ -907,7 +942,7 @@ def draw_date_check(d, y0, h):
 def draw_footer(d, y0):
     d.text((8, y0), "CONFIRMED 2+ outlets  ·  OFFICIAL on the record  ·  "
                     "REPORTED one outlet  ·  CLAIM one side's word",
-           font=SANS_B(9), fill=NAVY)
+           font=SANS_B(9), fill=(200, 205, 220))
     right = "Times UTC · c. = approximate · pictures and map drawn in code, not photos"
     fnt = SANS(9)
     d.text((W - 8 - fnt.getlength(right), y0), right, font=fnt, fill=GREY)
@@ -937,7 +972,7 @@ def main():
         draw_lead(d, card, lx + i * (lw + gap), ly, lw, lh)
     # mid header + 10 mid cards, 5 per row
     my = ly + lh + 6
-    d.text((8, my), "THE DAY IN TEN MORE", font=SANS_B(12), fill=NAVY)
+    d.text((8, my), "THE DAY IN TEN MORE", font=SANS_B(12), fill=GOLD)
     d.text((W - 8 - SANS(9).getlength("10 stories · 12 regions"), my + 2),
            "10 stories · 12 regions", font=SANS(9), fill=GREY)
     my += 18
