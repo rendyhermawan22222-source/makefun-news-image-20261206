@@ -84,10 +84,12 @@ the parent — do not run the kit CLI in this workdir).
 - **Head before v2 push:** `ca02ee71` (per parent task; GitHub API
   commits endpoint was not reachable from this session — browser.open to
   api.github.com returned 403, not retried)
-- **New head SHA after the v2 pushes:** see below (filled after push)
-- **Files pushed (v2):** `render.py`, `entry.png`, `README.md`,
-  `BUILD-REPORT-v2.md`, `muse-usage.jsonl`. `main.py` unchanged (still
-  stdlib-only; validates entry.png and copies it to `/output/entry.png`).
+- **New head SHA after the v2 pushes:** `9a2c44f3830a5ff8a05bbc661360122cde96c977`
+  (muse-usage.jsonl push; this report pushed after as its own commit)
+- **Files pushed (v2):** `render.py` (3da478cc), `entry.png` (ab355fd7),
+  `README.md` (8dd9b49b), `BUILD-REPORT-v2.md` (85161977), `muse-usage.jsonl`
+  (9a2c44f3). `main.py` unchanged (still stdlib-only; validates entry.png
+  and copies it to `/output/entry.png`).
 
 ## Notes for the parent (submit step)
 
